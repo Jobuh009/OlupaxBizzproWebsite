@@ -425,10 +425,11 @@
           <div class="hero-actions">
             <a class="button button-primary" href="https://wa.me/254112272173?text=Hello%20OLUPAX%20BIZZPRO%2C%20I%27d%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener noreferrer">Chat on WhatsApp <span aria-hidden="true">↗</span></a>
             <a class="button button-ghost" href="#services">Explore what we do <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href="XoshP-Android_App.apk" download="XoshP-Android_App.apk">
+            <a class="button button-secondary" id="android-app-download" aria-disabled="true" tabindex="-1" aria-describedby="android-app-download-status">
               <span style="font-size:1.1em;">⬇</span>&nbsp; Download Android App
             </a>
           </div>
+          <p id="android-app-download-status" aria-live="polite" style="margin: 10px 0 0; color: rgba(255,255,255,0.72); font-size: 0.82rem;">Checking the latest app release…</p>
           <div class="hero-note"><span class="status-dot" aria-hidden="true"></span> Rooted in Homa Bay. Open to the world.</div>
         </div>
         <div class="showcase" aria-label="Illustration of a professional profile and community">
@@ -617,6 +618,31 @@
           link.dataset.enquiryCategory;
       });
     });
+
+    const appDownloadLink = document.getElementById("android-app-download");
+    const appDownloadStatus = document.getElementById("android-app-download-status");
+    const apkUpdateApi =
+      "https://xoshx-application-backend-zzza.onrender.com/api/dating/public/apk-update";
+    fetch(`${apkUpdateApi}/latest`, { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("No published APK release");
+        return response.json();
+      })
+      .then((release) => {
+        if (!release.published || !release.version) throw new Error("No published APK release");
+        appDownloadLink.href = `${apkUpdateApi}/download`;
+        appDownloadLink.removeAttribute("download");
+        appDownloadLink.removeAttribute("aria-disabled");
+        appDownloadLink.removeAttribute("tabindex");
+        appDownloadStatus.textContent = `Latest XoshX Android app: v${release.version}`;
+      })
+      .catch(() => {
+        appDownloadLink.removeAttribute("href");
+        appDownloadLink.removeAttribute("download");
+        appDownloadLink.setAttribute("aria-disabled", "true");
+        appDownloadLink.tabIndex = -1;
+        appDownloadStatus.textContent = "The Android app download is temporarily unavailable.";
+      });
   </script>
 </body>
 </html>
